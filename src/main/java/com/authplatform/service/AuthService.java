@@ -24,9 +24,9 @@ public class AuthService {
     private final RefreshTokenService refreshTokenService;
 
     public AuthService(UserRepository userRepository,
-                       PasswordEncoder passwordEncoder,
-                       JwtUtil jwtUtil,
-                       RefreshTokenService refreshTokenService) {
+            PasswordEncoder passwordEncoder,
+            JwtUtil jwtUtil,
+            RefreshTokenService refreshTokenService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtUtil = jwtUtil;
@@ -57,19 +57,18 @@ public class AuthService {
     public AuthResponse login(LoginRequest request) {
         String email = request.getEmail().trim().toLowerCase();
 
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials"));
+        User user = userRepository.findByEmail(email).orElse(null);
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
         }
-
         String accessToken = jwtUtil.generateToken(user.getId(), user.getEmail());
         String refreshToken = refreshTokenService.createToken(user.getId());
         return new AuthResponse(accessToken, refreshToken);
     }
 
-    // Outer transaction of validateAndRotate: without the same rule here the family revocation rolls back.
+    // Outer transaction of validateAndRotate: without the same rule here the family
+    // revocation rolls back.
     @Transactional(noRollbackFor = RefreshTokenReuseException.class)
     public AuthResponse refresh(String rawRefreshToken) {
         RefreshToken old = refreshTokenService.validateAndRotate(rawRefreshToken);
