@@ -151,3 +151,13 @@ Record of every significant architectural or engineering decision made during de
 With Temurin 17 and Maven 3.8.8 (the versions the Dockerfile uses), `dependency:go-offline`, `package` and `mvn verify` (84/84) succeed, and the jar starts with the `prod` profile and serves signup, `/auth/me` and refresh.
 **Not verified:** the Testcontainers run itself and the Docker image build (no Docker).
 **Known leftovers:** `TestRestTemplate` and `@AutoConfigureTestRestTemplate` are deprecated for removal in 4.2; moving `PostgresFlywayIntegrationTest` to `RestTestClient` is a separate change.
+
+---
+
+## D-014 — Assign claimed issues automatically
+
+**Date:** 2026-12-29
+**Decision:** A GitHub Actions script assigns a free `good first issue` or `help wanted` issue to a contributor who asks for it, with a limit of one open issue per person.
+**Reason:** Contributors pick up fresh issues quickly, and waiting for one maintainer to answer slows them down.
+**Why a script and not an AI model:** the job is a fixed rule on untrusted public text. A script needs no secret and cannot be talked into anything.
+**Consequences:** Only listed phrasings and `/claim` are recognised; anything else is left for the maintainer. An issue the maintainer wants to keep must be assigned or left without those two labels. Stale claims are still released by hand.

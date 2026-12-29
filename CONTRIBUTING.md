@@ -10,8 +10,11 @@ typo fixes and doc improvements.
 
 1. **Pick an issue labelled [`good first issue`](https://github.com/tirth6851/auth-service-java/labels/good%20first%20issue).**
    Each one says what to change, where, and how to know it is done.
-2. **Comment to claim it.** Ask to be assigned before you start, and wait for the assignment. This stops
-   two people doing the same work. Unclaimed PRs for issues that someone else holds may be closed.
+2. **Comment to claim it.** Write `/claim` (or "can I take this?") on the issue and wait for the
+   assignment before you start. A free `good first issue` or `help wanted` issue is assigned
+   automatically, one open issue per person. If nothing happens within a few minutes, the maintainer
+   will answer. This stops two people doing the same work. Unclaimed PRs for issues that someone else
+   holds may be closed.
 3. **Get it running** with the quick start below. `mvn test` should pass before you change anything.
 4. **Ask questions early** in the issue thread, or in
    [Discussions](https://github.com/tirth6851/auth-service-java/discussions) for general usage questions.
@@ -24,8 +27,8 @@ contributions, and you do not need an assigned issue for a docs typo.
 ### Response time
 
 I aim to give **every issue and pull request a first human response within 3 business days.** This is a
-one-person project, so it is a target, not a guarantee. If you have heard nothing after a week, a polite
-ping in the thread is welcome.
+one-person project, so it is a target, not a guarantee. The automatic reply to a claim does not count.
+If you have heard nothing after a week, a polite ping in the thread is welcome.
 
 ---
 

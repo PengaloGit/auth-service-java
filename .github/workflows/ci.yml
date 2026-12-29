@@ -95,3 +95,7 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Test issue claim script
+        working-directory: .
+        run: node --test .github/scripts/claim.test.mjs
