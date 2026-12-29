@@ -1,0 +1,35 @@
+name: Issue claim
+
+# Assigns a free "good first issue" or "help wanted" issue to whoever asks for it.
+# See CONTRIBUTING.md -> "Comment to claim it". The rules are in .github/scripts/claim.mjs.
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: claim-${{ github.event.issue.number }}
+
+jobs:
+  claim:
+    name: Assign claimed issue
+    if: >-
+      github.event.issue.pull_request == null &&
+      github.event.issue.state == 'open' &&
+      github.event.comment.user.type == 'User'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Handle the claim
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node .github/scripts/claim.mjs
