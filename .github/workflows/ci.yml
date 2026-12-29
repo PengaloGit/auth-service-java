@@ -96,6 +96,6 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Test issue claim script
+      - name: Test repository automation scripts
         working-directory: .
-        run: node --test .github/scripts/claim.test.mjs
+        run: node --test .github/scripts/claim.test.mjs .github/scripts/ai-review.test.mjs

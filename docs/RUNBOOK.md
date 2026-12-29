@@ -465,3 +465,9 @@ If a deployment fails:
    ```
 
 5. **Monitor logs:** Check centralized logging (CloudWatch, ELK, DataDog)
+
+## Automatic reviews (`Bot review` workflow)
+
+- **Turn on:** run `claude setup-token`, then `gh secret set CLAUDE_CODE_OAUTH_TOKEN` and paste the token when asked. Without the secret the workflow does nothing.
+- **Turn off:** Actions tab, "Bot review", Disable workflow. To revoke access, delete the secret.
+- **Silent failure:** a failed run stays green and logs a warning, for example when the token has expired or the plan limit is reached.
