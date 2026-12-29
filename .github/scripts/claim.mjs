@@ -50,7 +50,7 @@ export function decide(comment, issue, openAssigned) {
   return openAssigned.some((other) => other.number !== issue.number) ? "busy" : "assign";
 }
 
-const AUTOMATED = "\n\n_This is an automated reply. The maintainer reviews pull requests personally._";
+const AUTOMATED = "\n\n_Automatic bot reply, not written by the maintainer._";
 
 export function replyFor(decision, login, openAssigned) {
   const replies = {

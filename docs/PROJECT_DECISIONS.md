@@ -161,3 +161,14 @@ With Temurin 17 and Maven 3.8.8 (the versions the Dockerfile uses), `dependency:
 **Reason:** Contributors pick up fresh issues quickly, and waiting for one maintainer to answer slows them down.
 **Why a script and not an AI model:** the job is a fixed rule on untrusted public text. A script needs no secret and cannot be talked into anything.
 **Consequences:** Only listed phrasings and `/claim` are recognised; anything else is left for the maintainer. An issue the maintainer wants to keep must be assigned or left without those two labels. Stale claims are still released by hand.
+
+---
+
+## D-015 — Automated pull request reviews and question answers
+
+**Date:** 2026-12-29
+**Decision:** A GitHub Actions job asks an AI model for an advisory review of each pull request, and for an answer to questions on issues when the docs cover them. The maintainer alone merges.
+**Why this shape:** pull request text is untrusted. The model gets no tools and no GitHub token; a script decides what is posted. The job has no `contents: write`, so it cannot merge or push.
+**Rules in the script:** "Looks ready" needs every required check green, a complete diff and no sensitive files. At most 5 reviews per pull request and 3 answers per issue.
+**Risk handled:** the CLI attaches files named as `@path` in a prompt even with no tools, so every `@` is broken before sending, and a reply containing the token is withheld. Keep both if this script changes.
+**Consequences:** uses the maintainer's AI plan. It runs on `pull_request_target`, which must never check out or run the pull request's code. The required check names are listed in the script and must follow branch protection.

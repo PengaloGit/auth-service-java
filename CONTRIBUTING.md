@@ -30,6 +30,10 @@ I aim to give **every issue and pull request a first human response within 3 bus
 one-person project, so it is a target, not a guarantee. The automatic reply to a claim does not count.
 If you have heard nothing after a week, a polite ping in the thread is welcome.
 
+Pull requests may also get an automatic bot review, and some questions on issues an automated answer
+from the docs. Both are labelled, can be wrong, and do not count as the human response. Your pull request
+text and diff, or your question and the issue thread, are sent to Anthropic to produce them.
+
 ---
 
 ## Quick Start for Contributors
