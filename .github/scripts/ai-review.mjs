@@ -18,6 +18,12 @@ const SENSITIVE = new RegExp([
   "web/(lib/(session|auth|jwt|safe-next-path|validation)|proxy\\.|next\\.config|app/api/|app/\\(auth\\)/)",
   "web/components/(auth-form|logout-button)",
 ].join("|"));
+const CONFIG_FILES = [
+  "src/main/resources/application.properties",
+  "src/main/resources/application-prod.properties",
+  "src/main/resources/application-dev.properties",
+  "src/test/resources/application.properties",
+];
 const MAINTAINERS = ["OWNER", "MEMBER", "COLLABORATOR"];
 const BOT = "github-actions[bot]";
 const REVIEW_MARK = "<!-- ai-review -->";
@@ -120,10 +126,9 @@ async function reviewPull(pr, { api, ask, sleep, readDoc, log }) {
       "suggestions: at most 5. `line` is a line number in the new file that appears in the diff. `replacement`, " +
         "when given, replaces exactly that one line.",
       `<rules>\n${readDoc("CONTRIBUTING.md")}\n</rules>`,
-      `<current-config>\n${readDoc("src/main/resources/application.properties")}\n` +
-        `${readDoc("src/main/resources/application-prod.properties")}\n` +
-        `${readDoc("src/main/resources/application-dev.properties")}\n` +
-        `${readDoc("src/test/resources/application.properties")}\n</current-config>`,
+      "Each file in <current-config> is named. application.properties holds the defaults; the -dev and -prod files " +
+        "apply only when that profile is active, and the src/test one only to tests.",
+      `<current-config>\n${CONFIG_FILES.map((name) => `<file name="${name}">\n${readDoc(name)}\n</file>`).join("\n")}\n</current-config>`,
       `<untrusted>\nTitle: ${pr.title}\n\n${(pr.body ?? "").slice(0, 4000)}\n\n${diff}\n</untrusted>`,
     ].join("\n\n"),
     {
@@ -174,7 +179,7 @@ async function reviewPull(pr, { api, ask, sleep, readDoc, log }) {
     `### ${LABELS[verdict]}`,
     sanitize(result.summary),
     ...reasons.map((reason) => `- ${reason}`),
-    "_Automatic bot review, not written by the maintainer. It did not run the code and can be wrong. The maintainer decides what gets merged._",
+    "_Automatic bot review by Claude, not written by the maintainer. It did not run the code and can be wrong. The maintainer decides what gets merged._",
   ].join("\n\n");
   const review = { commit_id: pr.head.sha, event: "COMMENT", body };
 
@@ -215,7 +220,7 @@ async function answerQuestion({ comment, issue }, { api, ask, readDoc, log }) {
   if (result.confident !== true) return log("Not confident; left for the maintainer.");
 
   await api(`/issues/${issue.number}/comments`, {
-    body: `${ANSWER_MARK}\n${sanitize(result.answer, 2000)}\n\n_Automatic bot answer from the project docs, not written by the maintainer. It can be wrong._`,
+    body: `${ANSWER_MARK}\n${sanitize(result.answer, 2000)}\n\n_Automatic bot answer by Claude from the project docs, not written by the maintainer. It can be wrong._`,
   });
 }
 
