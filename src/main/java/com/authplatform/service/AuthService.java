@@ -22,15 +22,17 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
     private final RefreshTokenService refreshTokenService;
+    private final String fakeHash;
 
     public AuthService(UserRepository userRepository,
-                       PasswordEncoder passwordEncoder,
-                       JwtUtil jwtUtil,
-                       RefreshTokenService refreshTokenService) {
+            PasswordEncoder passwordEncoder,
+            JwtUtil jwtUtil,
+            RefreshTokenService refreshTokenService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtUtil = jwtUtil;
         this.refreshTokenService = refreshTokenService;
+        this.fakeHash = passwordEncoder.encode("not-a-real-password");
     }
 
     public AuthResponse signup(SignupRequest request) {
@@ -57,10 +59,20 @@ public class AuthService {
     public AuthResponse login(LoginRequest request) {
         String email = request.getEmail().trim().toLowerCase();
 
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials"));
+        User user = userRepository.findByEmail(email).orElse(null);
 
-        if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
+        // Always run BCrypt, so response time doesn't reveal whether the email has an
+        // account.
+        String hash;
+        if (user == null) {
+            hash = fakeHash;
+        } else {
+            hash = user.getPasswordHash();
+        }
+
+        boolean matches = passwordEncoder.matches(request.getPassword(), hash);
+
+        if (user == null || !matches) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
         }
 
@@ -69,7 +81,8 @@ public class AuthService {
         return new AuthResponse(accessToken, refreshToken);
     }
 
-    // Outer transaction of validateAndRotate: without the same rule here the family revocation rolls back.
+    // Outer transaction of validateAndRotate: without the same rule here the family
+    // revocation rolls back.
     @Transactional(noRollbackFor = RefreshTokenReuseException.class)
     public AuthResponse refresh(String rawRefreshToken) {
         RefreshToken old = refreshTokenService.validateAndRotate(rawRefreshToken);

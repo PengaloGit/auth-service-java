@@ -112,5 +112,6 @@ class AuthServiceTest {
         assertThatThrownBy(() -> authService.login(req))
                 .isInstanceOf(ResponseStatusException.class)
                 .hasMessageContaining("401");
+        verify(passwordEncoder).matches(any(), any());
     }
 }
