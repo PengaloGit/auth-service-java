@@ -469,5 +469,6 @@ If a deployment fails:
 ## Automatic reviews (`Bot review` workflow)
 
 - **Turn on:** run `claude setup-token`, then `gh secret set CLAUDE_CODE_OAUTH_TOKEN` and paste the token when asked. Without the secret the workflow does nothing.
+- **Allow the trigger (once):** GitHub blocks `pull_request_target` on public repositories by default, so the run fails at startup. Under Settings, Actions, Policies, add an active policy that targets only `.github/workflows/ai-review.yml` and allows the events `pull_request_target` and `issue_comment`. Without the workflow target, the event limit would apply to every workflow.
 - **Turn off:** Actions tab, "Bot review", Disable workflow. To revoke access, delete the secret.
 - **Silent failure:** a failed run stays green and logs a warning, for example when the token has expired or the plan limit is reached.
