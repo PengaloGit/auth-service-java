@@ -13,9 +13,10 @@ FROM node:22-slim AS runner
 
 WORKDIR /application
 
+USER node
 COPY --from=builder /application/package.json .
 COPY --from=builder /application/node_modules ./node_modules
-COPY --from=builder /application/.next ./.next
+COPY --from=builder --chown=node:node /application/.next ./.next
 COPY --from=builder /application/next.config.ts .
 COPY --from=builder /application/tsconfig.json .
 

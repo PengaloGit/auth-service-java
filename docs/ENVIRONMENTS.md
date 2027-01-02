@@ -237,12 +237,28 @@ The previous property name was `server.forward-headers-strategy` before Boot 4.2
 | `springdoc.swagger-ui.enabled` | Default / `false` (prod) | boolean | Swagger UI exposure. |
 
 ---
+### Web Portal Configuration
+
+The Next.js web portal uses the following environment variables when
+running through Docker Compose. Values can be configured in the root
+`.env` file.
+
+| Environment Variable | Default | Type | Description |
+|---|---|---|---|
+| `SESSION_SECRET` | Required | string | Secret used to encrypt session cookies. Must be at least 32 characters long and independent of `JWT_SECRET`. |
+| `AUTH_API_URL` | `http://app:8080` | string | Backend URL used by the portal's server-side routes. Can be overridden to target a different backend. |
+
+Docker Compose resolves the backend using its service name (`app`)
+through the internal Docker network.
 
 ## 7. Secret Management
 
 ### Development
 
 - Provide a value of at least 32 characters through `JWT_SECRET`.
+- When running the web portal, provide an independent `SESSION_SECRET`
+  of at least 32 characters.
+- Generate each secret separately using `openssl rand -hex 32`.
 - Never use production secrets locally.
 
 ### Production
@@ -251,6 +267,9 @@ The previous property name was `server.forward-headers-strategy` before Boot 4.2
 - Store secrets in HashiCorp Vault, AWS Secrets Manager, or a similar service.
 - Inject secrets at runtime through environment variables.
 - Rotate secrets periodically by updating Vault and restarting the application.
+- The portal Dockerfile uses a non-sensitive placeholder during the
+  Next.js build. The actual `SESSION_SECRET` is injected at runtime
+  and must never be embedded in the Docker image.
 
 ### Example: Vault Injection (HashiCorp)
 

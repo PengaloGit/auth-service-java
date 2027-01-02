@@ -53,33 +53,43 @@ git push
 
 ### Prerequisites
 
-- Docker 20.10+ and docker-compose 2.0+
-- `JWT_SECRET` env var set — app refuses to start without it or if it is the placeholder value
-- `.env` file with secrets (copy from `.env.example`, then set a real JWT_SECRET — `openssl rand -hex 32`)
+- Docker 20.10+ and Docker Compose 2.0+
+- `JWT_SECRET` — JWT signing secret (minimum 32 characters).
+- `SESSION_SECRET` — Portal session encryption secret (minimum 32 characters).
+- Copy `.env.example` to `.env` and generate independent secrets using
+  `openssl rand -hex 32` for each variable.
+- `AUTH_API_URL` (optional) — defaults to `http://app:8080` within Docker Compose.
 
 ### First Run with Docker
 
 1. **Copy environment file:**
    ```bash
    cp .env.example .env
-   # Edit .env with production secrets (never commit .env to git)
+   # Set JWT_SECRET and SESSION_SECRET in .env (never commit .env to git)
    ```
 
 2. **Build and start services:**
    ```bash
-   docker-compose up --build
+   docker compose up --build -d
    ```
 
-3. **Verify services are healthy:**
+   This builds and starts PostgreSQL, the Spring Boot backend and the
+   Next.js web portal. The portal waits for the backend health check
+   to pass before starting.
+
+3. **Verify services:**
    ```bash
-   docker-compose ps                  # Check status
-   curl http://localhost:8080/actuator/health  # Health check
-   curl http://localhost:8080/auth/signup -X POST  # API ready (will 400: missing body)
+   docker compose ps
+   curl http://localhost:8080/actuator/health
+   curl -I http://localhost:3000
    ```
+
+   Open http://localhost:3000 to test signup, login and session
+   persistence after refreshing the page.
 
 4. **Stop services:**
    ```bash
-   docker-compose down
+   docker compose down
    ```
 
 ### Services in docker-compose.yml
@@ -88,6 +98,7 @@ git push
 |---------|-------|------|---------|
 | postgres | postgres:16-alpine | 5432 | PostgreSQL database |
 | app | Built from Dockerfile | 8080 | Auth Platform (Spring Boot) |
+| portal-app | Built from web/Dockerfile | 3000 | Next.js web portal |
 
 ### Environment Variables
 
@@ -99,10 +110,13 @@ All variables sourced from `.env` file (never commit to git):
 | POSTGRES_DB | Database name | authdb |
 | POSTGRES_USER | Database user | authuser |
 | POSTGRES_PASSWORD | Database password | authpass |
+| SESSION_SECRET | Portal session encryption secret (min 32 chars) | (generate with `openssl rand -hex 32`) |
+| AUTH_API_URL | Backend URL used by the portal (optional) | http://app:8080 |
 
 ### Health Checks
 
-Both services include health checks:
+PostgreSQL and the Spring Boot backend include health checks.
+The web portal starts once the backend is healthy.
 
 **PostgreSQL:**
 ```bash
@@ -132,6 +146,10 @@ docker-compose logs -f app
 **View PostgreSQL logs:**
 ```bash
 docker-compose logs -f postgres
+```
+**View web portal logs:**
+```bash
+docker compose logs -f portal-app
 ```
 
 ### Common Docker Commands
